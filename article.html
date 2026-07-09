@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{SEO_TITLE}}</title>
+<meta name="description" content="{{SEO_DESC}}">
+{{HEAD_EXTRA}}
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#141414;--paper:#FBF8F1;--brass:#A87A22;--brass-2:#8A6414;--line:#E6DBC0}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Assistant',sans-serif;background:var(--paper);color:#2A2620;line-height:1.85;font-size:17.5px}
+.top{background:var(--ink);padding:14px 0}
+.top .wrap{display:flex;justify-content:space-between;align-items:center}
+.top a{color:#E9E2D2;text-decoration:none;font-weight:700}
+.wrap{max-width:760px;margin:0 auto;padding:0 22px}
+article{padding:48px 0 70px}
+h1{font-family:'Frank Ruhl Libre',serif;color:var(--ink);font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.25;margin:10px 0 8px}
+time{color:#9A8E6E;font-weight:700;font-size:.9rem}
+.body p{margin:18px 0}
+.rule{height:3px;width:64px;background:var(--brass);border-radius:2px;margin:22px 0}
+.cta{background:var(--ink);color:#E7E0CF;border-radius:14px;padding:26px;margin-top:44px;text-align:center}
+.cta h2{font-family:'Frank Ruhl Libre',serif;color:#fff;font-size:1.3rem;margin-bottom:8px}
+.cta a{display:inline-block;background:var(--brass);color:var(--ink);font-weight:700;padding:11px 26px;border-radius:999px;text-decoration:none;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap"><a href="/">→ חזרה לאתר</a><a href="/#contact">צרו קשר</a></div></div>
+<article class="wrap">
+  <time id="aDate"></time>
+  <h1 id="aTitle">טוען…</h1>
+  <div class="rule"></div>
+  <div class="body" id="aBody"></div>
+  <div class="cta">
+    <h2>יש לכם שאלה בנושא?</h2>
+    <p>נשמח לעזור — פגישת היכרות ראשונה ללא עלות וללא התחייבות.</p>
+    <a href="/#leadForm">להשארת פרטים</a>
+  </div>
+</article>
+<script>
+const esc = s => String(s??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const id = location.pathname.split('/').pop();
+fetch('/api/article/'+encodeURIComponent(id)).then(r=>r.json()).then(({article:a})=>{
+  if(!a){ document.getElementById('aTitle').textContent='הכתבה לא נמצאה'; return; }
+  document.title = a.title + ' — ארז גלעד עו"ד ונוטריון';
+  document.getElementById('aTitle').textContent = a.title;
+  document.getElementById('aDate').textContent = a.date;
+  document.getElementById('aBody').innerHTML = a.body.split(/\n\s*\n/).map(p=>'<p>'+esc(p).replace(/\n/g,'<br>')+'</p>').join('');
+}).catch(()=>document.getElementById('aTitle').textContent='הכתבה לא נמצאה');
+</script>
+</body>
+</html>

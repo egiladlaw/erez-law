@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: erez-law
+    runtime: node
+    plan: starter        # לאתר עסקי — לא free. אם הווטסאפ גורם לקריסות זיכרון → לשדרג ל-standard (2GB)
+    branch: main
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: NODE_VERSION
+        value: "18"
+      # תיקון ידוע ל-Render: בלי זה puppeteer לא מוצא את Chromium בזמן ריצה
+      - key: PUPPETEER_CACHE_DIR
+        value: /opt/render/project/.cache/puppeteer
+      - key: ADMIN_USER
+        value: erez
+      - key: ADMIN_PASS
+        sync: false      # מזינים ידנית ב-UI של Render — לא בקוד!
+      - key: GITHUB_TOKEN
+        sync: false
+      - key: BACKUP_REPO
+        sync: false      # למשל: username/erez-law-data (ריפו Private)
+      - key: BACKUP_BRANCH
+        value: main
+      # מייל (Gmail App Password) — להתראות ולמענה אוטומטי ללקוח
+      - key: SMTP_USER
+        sync: false      # erezgiladlaw@gmail.com
+      - key: SMTP_PASS
+        sync: false      # App Password מ-myaccount.google.com/apppasswords (לא הסיסמה הרגילה!)

@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ניהול האתר — ארז גלעד עו"ד</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#141414;--paper:#FBF8F1;--brass:#A87A22;--line:#E6DBC0;--wax:#8C2F26;--ok:#2E6B4F}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Assistant',sans-serif;background:var(--paper);color:#2A2620;line-height:1.6}
+h1,h2,h3{font-family:'Frank Ruhl Libre',serif;color:var(--ink)}
+.wrap{max-width:980px;margin:0 auto;padding:22px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:18px}
+input,textarea,select{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:9px;font:inherit;margin:4px 0 12px;background:#fff}
+label{font-weight:700;font-size:.9rem}
+button{font:inherit;font-weight:700;border:none;border-radius:999px;padding:10px 22px;cursor:pointer;background:var(--brass);color:var(--ink)}
+button.sec{background:var(--ink);color:#fff}
+button.danger{background:var(--wax);color:#fff}
+button.small{padding:5px 14px;font-size:.85rem}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.tabs button{background:#fff;border:1.5px solid var(--line);color:#2A2620}
+.tabs button.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tab{display:none}.tab.active{display:block}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+th{background:#F3EDE0}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.78rem;font-weight:700}
+.b-new{background:#FBE9C9;color:#8A6414}.b-contacted{background:#DCEDE5;color:#2E6B4F}.b-closed{background:#E7E7E7;color:#666}
+.msg{padding:10px 14px;border-radius:9px;margin:10px 0;display:none;font-weight:700}
+.msg.show{display:block}.msg.ok{background:#DCEDE5;color:var(--ok)}.msg.err{background:#F6DEDA;color:var(--wax)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:700px){.grid2{grid-template-columns:1fr}}
+.thumb{max-width:220px;border-radius:9px;border:1px solid var(--line);display:block;margin:6px 0}
+.item-row{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:10px;background:#FDFBF6}
+.row-actions{display:flex;gap:8px;margin-top:8px}
+#loginBox{max-width:380px;margin:12vh auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div id="loginBox" class="card">
+  <h1 style="font-size:1.4rem;margin-bottom:14px">🔐 כניסה לניהול</h1>
+  <label>שם משתמש</label><input id="lu" autocomplete="username">
+  <label>סיסמה</label><input id="lp" type="password" autocomplete="current-password">
+  <button onclick="login()">כניסה</button>
+  <div class="msg" id="loginMsg"></div>
+</div>
+
+<div id="panel" style="display:none">
+  <h1 style="font-size:1.5rem">ניהול האתר — ארז גלעד עו"ד ונוטריון</h1>
+  <div class="tabs">
+    <button data-tab="leads" class="active" onclick="showTab('leads')">📥 לידים <span id="leadCount"></span></button>
+    <button data-tab="content" onclick="showTab('content')">📝 תוכן</button>
+    <button data-tab="images" onclick="showTab('images')">🖼️ תמונות</button>
+    <button data-tab="articles" onclick="showTab('articles')">📰 כתבות וטיפים</button>
+    <button data-tab="areas" onclick="showTab('areas')">⚖️ תחומי עיסוק</button>
+    <button data-tab="results" onclick="showTab('results')">🏆 הצלחות</button>
+    <button data-tab="faq" onclick="showTab('faq')">❓ שאלות נפוצות</button>
+    <button data-tab="promo" onclick="showTab('promo')">📈 קידום</button>
+    <button data-tab="wa" onclick="showTab('wa')">💬 וואטסאפ והתראות <span id="waBadge"></span></button>
+  </div>
+  <div class="msg" id="gMsg"></div>
+
+  <!-- לידים -->
+  <div class="tab active" id="tab-leads">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+        <h2>פניות מהאתר</h2>
+        <button class="sec small" onclick="downloadCSV()">⬇️ ייצוא ל-Excel (CSV)</button>
+      </div>
+      <div style="overflow-x:auto;margin-top:12px"><table id="leadsTable">
+        <thead><tr><th>תאריך</th><th>שם</th><th>טלפון</th><th>נושא</th><th>הודעה</th><th>מקור</th><th>סטטוס</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- תוכן -->
+  <div class="tab" id="tab-content">
+    <div class="card">
+      <h2>כותרות ראשיות</h2>
+      <label>כותרת ההירו (מילה בין כוכביות תיצבע זהב: כש*חותם* )</label><input id="cHeroTitle">
+      <label>משפט משנה</label><input id="cHeroSub">
+    </div>
+    <div class="card">
+      <h2>על המשרד</h2>
+      <label>כותרת</label><input id="cAboutTitle">
+      <label>טקסט</label><textarea id="cAboutText" rows="5"></textarea>
+    </div>
+    <div class="card">
+      <h2>פרטי קשר</h2>
+      <div class="grid2">
+        <div><label>טלפון (יוצג באתר)</label><input id="cPhone" placeholder="08-1234567"></div>
+        <div><label>ווטסאפ (בינלאומי, בלי +)</label><input id="cWhatsapp" placeholder="972501234567"></div>
+        <div><label>נייד (יוצג באתר)</label><input id="cMobile" placeholder="050-7641200"></div>
+        <div><label>סניף אשדוד</label><input id="cOffice1"></div>
+        <div><label>סניף גדרה</label><input id="cOffice2"></div>
+        <div><label>שעות פעילות</label><input id="cHours"></div>
+        <div><label>אימייל</label><input id="cEmail"></div>
+      </div>
+    </div>
+    <button onclick="saveContent()">💾 שמירת כל התוכן</button>
+  </div>
+
+  <!-- תמונות -->
+  <div class="tab" id="tab-images">
+    <div class="card">
+      <h2>תמונת רקע ראשית (הירו)</h2>
+      <p style="font-size:.9rem;color:#6B6250">מומלץ תמונה רוחבית איכותית (משרד, ספרייה משפטית, העיר). התמונה נדחסת אוטומטית ותוצג עם שכבת כהות.</p>
+      <img class="thumb" id="imgHero" alt="" style="display:none">
+      <input type="file" id="fileHero" accept="image/*">
+      <button class="small" onclick="uploadImg('hero')">⬆️ העלאה</button>
+    </div>
+    <div class="card">
+      <h2>תמונת "על המשרד"</h2>
+      <img class="thumb" id="imgAbout" alt="" style="display:none">
+      <input type="file" id="fileAbout" accept="image/*">
+      <button class="small" onclick="uploadImg('about')">⬆️ העלאה</button>
+    </div>
+  </div>
+
+  <!-- כתבות -->
+  <div class="tab" id="tab-articles">
+    <div class="card">
+      <h2 id="artFormTitle">כתבה חדשה</h2>
+      <input type="hidden" id="aId">
+      <label>כותרת</label><input id="aTitle">
+      <label>תקציר (יוצג בכרטיס)</label><input id="aSummary">
+      <label>גוף הכתבה (שורה ריקה = פסקה חדשה)</label><textarea id="aBody" rows="8"></textarea>
+      <label><input type="checkbox" id="aPub" checked style="width:auto;margin-left:6px">מפורסמת באתר</label><br><br>
+      <button onclick="saveArticle()">💾 שמירת כתבה</button>
+      <button class="sec" onclick="clearArticleForm()">✳️ נקה טופס</button>
+    </div>
+    <div id="articlesList"></div>
+  </div>
+
+  <!-- תחומי עיסוק -->
+  <div class="tab" id="tab-areas">
+    <div class="card"><h2>תחומי עיסוק (עד 8 מומלץ)</h2><div id="areasList"></div>
+      <button class="small" onclick="addArea()">➕ הוספת תחום</button>
+      <button onclick="saveAreas()" style="margin-right:8px">💾 שמירה</button></div>
+  </div>
+
+  <!-- הצלחות -->
+  <div class="tab" id="tab-results">
+    <div class="card"><h2>הצלחות המשרד (סכומים ותוצאות)</h2>
+      <p style="font-size:.9rem;color:#6B6250">אלה הכרטיסים הבולטים בדף. סכום קצר ובולט + משפט תיאור. בלי פרטים מזהים של לקוחות.</p>
+      <div id="resultsAdminList"></div>
+      <button class="small" onclick="addResult()">➕ הוספת הצלחה</button>
+      <button onclick="saveResults()" style="margin-right:8px">💾 שמירה</button></div>
+  </div>
+
+  <!-- וואטסאפ והתראות -->
+  <div class="tab" id="tab-wa">
+    <div class="card">
+      <h2>חיבור הווטסאפ של המשרד</h2>
+      <p style="font-size:.9rem;color:#6B6250">המערכת מתחברת לחשבון הווטסאפ של עו"ד ארז (כמו WhatsApp Web). סורקים פעם אחת — ומאותו רגע: התראה על כל ליד חדש + מענה אוטומטי ללקוח.<br>⚠️ אחרי כל עדכון גרסה לאתר יידרש לסרוק מחדש.</p>
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:10px 0">
+        <span>סטטוס: <b id="waState">—</b></span>
+        <button class="small" id="waStartBtn" onclick="waStart()">🔌 התחבר</button>
+        <button class="small sec" onclick="waStop(false)">⏸ עצור</button>
+        <button class="small danger" onclick="waStop(true)">🗑 נתק ואפס (QR חדש)</button>
+        <button class="small" onclick="waTest()">📤 שלח הודעת בדיקה</button>
+      </div>
+      <div id="waQrBox" style="display:none;text-align:center;padding:10px">
+        <p><b>סרקו עם הטלפון של ארז:</b> וואטסאפ → הגדרות → מכשירים מקושרים → קישור מכשיר</p>
+        <img id="waQrImg" alt="קוד QR לחיבור" style="width:280px;border:1px solid var(--line);border-radius:12px">
+      </div>
+      <div id="waErr" style="color:var(--wax);font-size:.9rem"></div>
+    </div>
+    <div class="card">
+      <h2>הגדרות התראות</h2>
+      <div class="grid2">
+        <div><label>וואטסאפ של ארז (להתראות על לידים)</label><input id="nErezWa" placeholder="0507641200" dir="ltr"></div>
+        <div><label>אימייל להתראות</label><input id="nErezEmail" dir="ltr"></div>
+      </div>
+      <label><input type="checkbox" id="nWaErez" style="width:auto;margin-left:6px">התראת וואטסאפ לארז על כל ליד</label><br>
+      <label><input type="checkbox" id="nMailErez" style="width:auto;margin-left:6px">התראת מייל לארז על כל ליד (גיבוי)</label><br>
+      <label><input type="checkbox" id="nWaLead" style="width:auto;margin-left:6px">מענה אוטומטי ללקוח בווטסאפ (הודעה אחת, בהשהיה טבעית)</label><br>
+      <label><input type="checkbox" id="nMailLead" style="width:auto;margin-left:6px">מענה אוטומטי ללקוח במייל (אם השאיר אימייל)</label><br>
+      <label>נושא המייל ללקוח</label><input id="nMailSubject">
+    </div>
+    <div class="card">
+      <h2>תבניות מענה לפי נושא הפנייה</h2>
+      <p style="font-size:.9rem;color:#6B6250">אפשר להשתמש ב-<b>{שם}</b> ו-<b>{נושא}</b>. הלקוח יקבל את התבנית המתאימה לנושא שבחר בטופס; אם אין תבנית לנושא — נשלחת תבנית ברירת המחדל.</p>
+      <div id="tplList"></div>
+      <button onclick="saveNotify()">💾 שמירת הגדרות ותבניות</button>
+    </div>
+  </div>
+
+  <!-- קידום -->
+  <div class="tab" id="tab-promo">
+    <div class="card">
+      <h2>SEO — איך האתר נראה בגוגל</h2>
+      <label>כותרת בגוגל (עד ~60 תווים)</label><input id="mSeoTitle" maxlength="70">
+      <label>תיאור בגוגל (עד ~155 תווים)</label><textarea id="mSeoDesc" rows="2" maxlength="170"></textarea>
+    </div>
+    <div class="card">
+      <h2>תמונת שיתוף (ווטסאפ / פייסבוק)</h2>
+      <p style="font-size:.9rem;color:#6B6250">התמונה שתופיע כשמשתפים את הקישור לאתר. מומלץ: לוגו/תמונת ארז על רקע נקי. נחתכת אוטומטית ל-1200×630.</p>
+      <img class="thumb" id="imgShare" alt="" style="display:none;max-width:300px">
+      <input type="file" id="fileShare" accept="image/*">
+      <button class="small" onclick="uploadImg('share')">⬆️ העלאה</button>
+    </div>
+    <div class="card">
+      <h2>מדידה ומעקב</h2>
+      <div class="grid2">
+        <div><label>Google Analytics 4 (G-XXXXXXX)</label><input id="mGaId" placeholder="G-ABC123XYZ" dir="ltr"></div>
+        <div><label>Facebook Pixel (מספר)</label><input id="mFbPixel" placeholder="123456789012345" dir="ltr"></div>
+        <div><label>אימות Google Search Console</label><input id="mGoogleVer" placeholder="קוד מה-meta tag" dir="ltr"></div>
+        <div><label>כתובת האתר הסופית (אחרי דומיין)</label><input id="mSiteUrl" placeholder="https://erezgilad.co.il" dir="ltr"></div>
+        <div><label>קישור לדף הפייסבוק</label><input id="mFbUrl" dir="ltr"></div>
+        <div><label>קישור ל-Google Maps של המשרד</label><input id="mMapsUrl" dir="ltr"></div>
+      </div>
+      <p style="font-size:.85rem;color:#6B6250">כשמזינים מזהה GA או Pixel — המדידה מופעלת אוטומטית, כולל דיווח "ליד" בכל שליחת טופס. משאירים ריק = כבוי.</p>
+      <button onclick="savePromo()">💾 שמירת הגדרות קידום</button>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <div class="tab" id="tab-faq">
+    <div class="card"><h2>שאלות נפוצות</h2><div id="faqAdminList"></div>
+      <button class="small" onclick="addFaq()">➕ הוספת שאלה</button>
+      <button onclick="saveFaq()" style="margin-right:8px">💾 שמירה</button></div>
+  </div>
+</div>
+</div>
+
+<script>
+let token = null, data = null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const api = (url, opts={}) => fetch(url, {...opts, headers:{'Content-Type':'application/json','x-admin-token':token,...(opts.headers||{})}}).then(async r => { const j = await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||'שגיאה'); return j; });
+function flash(txt, ok=true){ const m=$('gMsg'); m.textContent=txt; m.className='msg show '+(ok?'ok':'err'); setTimeout(()=>m.className='msg',3500); }
+
+async function login(){
+  try{
+    const r = await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user:$('lu').value,pass:$('lp').value})});
+    const j = await r.json(); if(!r.ok) throw new Error(j.error);
+    token = j.token; $('loginBox').style.display='none'; $('panel').style.display='block';
+    if (j.warning) alert('⚠️ ' + j.warning);
+    await loadAll();
+  }catch(e){ const m=$('loginMsg'); m.textContent=e.message; m.className='msg show err'; }
+}
+$('lp').addEventListener('keydown', e => e.key==='Enter' && login());
+
+async function loadAll(){
+  data = await api('/api/admin/data');
+  renderLeads(); fillContent(); fillImages(); renderArticles(); renderAreas(); renderResults(); renderFaq(); fillPromo(); fillNotify();
+}
+
+function showTab(t){
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active', x.dataset.tab===t));
+  $('tab-'+t).classList.add('active');
+}
+
+/* לידים */
+function renderLeads(){
+  const tb = $('leadsTable').querySelector('tbody');
+  $('leadCount').textContent = '('+data.leads.filter(l=>l.status==='new').length+' חדשים)';
+  tb.innerHTML = data.leads.map(l => `<tr>
+    <td>${new Date(l.at).toLocaleString('he-IL')}</td><td>${esc(l.name)}</td>
+    <td><a href="tel:${esc(l.phone)}">${esc(l.phone)}</a>${l.email?`<br><small>${esc(l.email)}</small>`:''}${l.waSent?' <span title="נשלח מענה בווטסאפ">💬</span>':''}${l.emailSent?' <span title="נשלח מענה במייל">✉️</span>':''}</td>
+    <td>${esc(l.topic)}</td><td>${esc(l.message)}</td><td><small>${esc(l.source||'')}</small></td>
+    <td><select onchange="setLeadStatus('${l.id}',this.value)" style="margin:0;width:auto">
+      ${['new','contacted','closed'].map(s=>`<option value="${s}" ${l.status===s?'selected':''}>${{new:'🟡 חדש',contacted:'🟢 טופל - נוצר קשר',closed:'⚪ סגור'}[s]}</option>`).join('')}
+    </select></td></tr>`).join('') || '<tr><td colspan="7">אין עדיין פניות.</td></tr>';
+}
+async function setLeadStatus(id, status){ await api('/api/admin/lead/'+id+'/status',{method:'POST',body:JSON.stringify({status})}); flash('הסטטוס עודכן'); }
+function downloadCSV(){ fetch('/api/admin/leads.csv',{headers:{'x-admin-token':token}}).then(r=>r.blob()).then(b=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='leads.csv'; a.click(); }); }
+
+/* תוכן */
+function fillContent(){
+  const c = data.content;
+  $('cHeroTitle').value=c.hero.title; $('cHeroSub').value=c.hero.subtitle;
+  $('cAboutTitle').value=c.about.title; $('cAboutText').value=c.about.text;
+  $('cPhone').value=c.contact.phone; $('cWhatsapp').value=c.contact.whatsapp; $('cMobile').value=c.contact.mobile||'';
+  $('cOffice1').value=c.contact.office1; $('cOffice2').value=c.contact.office2;
+  $('cHours').value=c.contact.hours; $('cEmail').value=c.contact.email||'';
+}
+async function saveContent(){
+  await api('/api/admin/content',{method:'POST',body:JSON.stringify({
+    hero:{title:$('cHeroTitle').value, subtitle:$('cHeroSub').value},
+    about:{title:$('cAboutTitle').value, text:$('cAboutText').value},
+    contact:{phone:$('cPhone').value, whatsapp:$('cWhatsapp').value, mobile:$('cMobile').value, office1:$('cOffice1').value, office2:$('cOffice2').value, hours:$('cHours').value, email:$('cEmail').value}
+  })});
+  flash('התוכן נשמר ✓');
+}
+
+/* תמונות */
+function fillImages(){
+  for (const s of ['hero','about']) if (data.images[s]) { const i=$('img'+s[0].toUpperCase()+s.slice(1)); i.src=data.images[s]; i.style.display='block'; }
+}
+async function uploadImg(slot){
+  const f = $({hero:'fileHero',about:'fileAbout',share:'fileShare'}[slot]).files[0];
+  if (!f) return flash('בחרו קובץ קודם', false);
+  const fd = new FormData(); fd.append('image', f);
+  const r = await fetch('/api/admin/image/'+slot,{method:'POST',headers:{'x-admin-token':token},body:fd});
+  const j = await r.json(); if(!r.ok) return flash(j.error, false);
+  flash('התמונה הועלתה ✓ ('+Math.round(j.size/1024)+'KB)');
+  data = await api('/api/admin/data'); fillImages(); if(slot==='share') fillPromo();
+}
+
+/* כתבות */
+function renderArticles(){
+  $('articlesList').innerHTML = data.articles.map(a => `<div class="item-row">
+    <b>${esc(a.title)}</b> · <small>${esc(a.date)} · ${a.published?'✅ מפורסמת':'⏸ טיוטה'}</small>
+    <div style="font-size:.9rem;color:#6B6250">${esc(a.summary)}</div>
+    <div class="row-actions">
+      <button class="small sec" onclick='editArticle(${JSON.stringify(a.id)})'>✏️ עריכה</button>
+      <button class="small danger" onclick='delArticle(${JSON.stringify(a.id)})'>🗑 מחיקה</button>
+    </div></div>`).join('') || '<p>אין כתבות עדיין.</p>';
+}
+function editArticle(id){
+  const a = data.articles.find(x=>x.id===id); if(!a) return;
+  $('aId').value=a.id; $('aTitle').value=a.title; $('aSummary').value=a.summary; $('aBody').value=a.body; $('aPub').checked=a.published;
+  $('artFormTitle').textContent='עריכת כתבה'; showTab('articles'); scrollTo({top:0,behavior:'smooth'});
+}
+function clearArticleForm(){ $('aId').value=''; $('aTitle').value=''; $('aSummary').value=''; $('aBody').value=''; $('aPub').checked=true; $('artFormTitle').textContent='כתבה חדשה'; }
+async function saveArticle(){
+  await api('/api/admin/article',{method:'POST',body:JSON.stringify({id:$('aId').value||undefined,title:$('aTitle').value,summary:$('aSummary').value,body:$('aBody').value,published:$('aPub').checked})});
+  flash('הכתבה נשמרה ✓'); clearArticleForm(); data = await api('/api/admin/data'); renderArticles();
+}
+async function delArticle(id){
+  if (!confirm('למחוק את הכתבה לצמיתות?')) return;
+  await api('/api/admin/article/'+id,{method:'DELETE'});
+  flash('הכתבה נמחקה'); data = await api('/api/admin/data'); renderArticles();
+}
+
+/* תחומי עיסוק */
+function renderAreas(){
+  $('areasList').innerHTML = data.content.areas.map((a,i) => `<div class="item-row" data-i="${i}">
+    <div class="grid2">
+      <div><label>אייקון (אימוג'י)</label><input class="ar-icon" value="${esc(a.icon)}"></div>
+      <div><label>כותרת</label><input class="ar-title" value="${esc(a.title)}"></div>
+    </div>
+    <label>תיאור</label><input class="ar-text" value="${esc(a.text)}">
+    <button class="small danger" onclick="this.closest('.item-row').remove()">🗑 הסרה</button></div>`).join('');
+}
+function addArea(){ data.content.areas.push({id:'a'+Date.now(),icon:'⚖️',title:'',text:''}); renderAreas(); }
+async function saveAreas(){
+  const areas = [...document.querySelectorAll('#areasList .item-row')].map((r,i)=>({id:'a'+i, icon:r.querySelector('.ar-icon').value, title:r.querySelector('.ar-title').value, text:r.querySelector('.ar-text').value})).filter(a=>a.title);
+  await api('/api/admin/content',{method:'POST',body:JSON.stringify({areas})});
+  data.content.areas = areas; flash('תחומי העיסוק נשמרו ✓');
+}
+
+/* הצלחות */
+function renderResults(){
+  $('resultsAdminList').innerHTML = (data.content.results||[]).map(r => `<div class="item-row">
+    <div class="grid2">
+      <div><label>סכום / תוצאה</label><input class="rs-amount" value="${esc(r.amount)}"></div>
+      <div><label>תיאור קצר</label><input class="rs-text" value="${esc(r.text)}"></div>
+    </div>
+    <button class="small danger" onclick="this.closest('.item-row').remove()">🗑 הסרה</button></div>`).join('');
+}
+function addResult(){ (data.content.results=data.content.results||[]).push({id:'r'+Date.now(),amount:'',text:''}); renderResults(); }
+async function saveResults(){
+  const results = [...document.querySelectorAll('#resultsAdminList .item-row')].map((r,i)=>({id:'r'+i, amount:r.querySelector('.rs-amount').value, text:r.querySelector('.rs-text').value})).filter(x=>x.amount);
+  await api('/api/admin/content',{method:'POST',body:JSON.stringify({results})});
+  data.content.results = results; flash('ההצלחות נשמרו ✓');
+}
+
+/* וואטסאפ והתראות */
+const WA_STATES = {off:'⚪ כבוי', initializing:'🟡 מתחבר…', qr:'📷 ממתין לסריקת QR', ready:'🟢 מחובר!', disconnected:'🔴 נותק', error:'🔴 שגיאה'};
+let waPoll = null;
+async function waRefresh(){
+  try{
+    const s = await api('/api/admin/wa/status');
+    $('waState').textContent = WA_STATES[s.state] || s.state;
+    $('waBadge').textContent = s.state==='ready' ? '🟢' : '';
+    $('waQrBox').style.display = (s.state==='qr' && s.qr) ? 'block' : 'none';
+    if (s.qr) $('waQrImg').src = s.qr;
+    $('waErr').textContent = s.error || '';
+  }catch(e){}
+}
+async function waStart(){ await api('/api/admin/wa/start',{method:'POST'}); flash('מתחבר… המתן ל-QR (עד דקה)'); }
+async function waStop(reset){ if(reset && !confirm('לנתק לגמרי? יידרש QR חדש.')) return; await api('/api/admin/wa/stop',{method:'POST',body:JSON.stringify({reset})}); flash(reset?'נותק ואופס':'נעצר'); }
+async function waTest(){ const r = await api('/api/admin/wa/test',{method:'POST'}); flash('בדיקה: וואטסאפ '+(r.wa?(r.wa.ok?'✓':'✗ '+r.wa.reason):'-')+' · מייל '+(r.mail?(r.mail.ok?'✓':'✗'):'-'), true); }
+
+function fillNotify(){
+  const n = data.content.notify||{};
+  $('nErezWa').value=n.erezWhatsapp||''; $('nErezEmail').value=n.notifyEmail||'';
+  $('nWaErez').checked=n.notifyErezWa!==false; $('nMailErez').checked=n.notifyErezEmail!==false;
+  $('nWaLead').checked=n.autoReplyWa!==false; $('nMailLead').checked=n.autoReplyEmail!==false;
+  $('nMailSubject').value=n.emailSubject||'';
+  const t = n.templates||{};
+  const topics = ['default','תאונת דרכים','תאונת עבודה','ביטוח לאומי / נכות','נזקי גוף אחר','משרד הביטחון','שירותי נוטריון'];
+  $('tplList').innerHTML = topics.map(k=>`<div class="item-row">
+    <label>${k==='default'?'ברירת מחדל (לכל נושא אחר)':k}</label>
+    <textarea class="tpl" data-k="${esc(k)}" rows="5">${esc(t[k]||'')}</textarea></div>`).join('');
+  if (!waPoll) { waPoll = setInterval(waRefresh, 4000); waRefresh(); }
+}
+async function saveNotify(){
+  const templates = {}; document.querySelectorAll('.tpl').forEach(x=>templates[x.dataset.k]=x.value);
+  await api('/api/admin/content',{method:'POST',body:JSON.stringify({notify:{
+    erezWhatsapp:$('nErezWa').value.trim(), notifyEmail:$('nErezEmail').value.trim(),
+    notifyErezWa:$('nWaErez').checked, notifyErezEmail:$('nMailErez').checked,
+    autoReplyWa:$('nWaLead').checked, autoReplyEmail:$('nMailLead').checked,
+    emailSubject:$('nMailSubject').value, templates
+  }})});
+  data.content.notify = {...(data.content.notify||{}), templates};
+  flash('הגדרות ההתראות נשמרו ✓');
+}
+
+/* קידום */
+function fillPromo(){
+  const s = data.content.seo||{}, m = data.content.marketing||{};
+  $('mSeoTitle').value=s.title||''; $('mSeoDesc').value=s.description||'';
+  $('mGaId').value=m.gaId||''; $('mFbPixel').value=m.fbPixelId||'';
+  $('mGoogleVer').value=m.googleVerification||''; $('mSiteUrl').value=m.siteUrl||'';
+  $('mFbUrl').value=m.facebookUrl||''; $('mMapsUrl').value=m.googleMapsUrl||'';
+  if (data.images.share) { $('imgShare').src=data.images.share; $('imgShare').style.display='block'; }
+}
+async function savePromo(){
+  await api('/api/admin/content',{method:'POST',body:JSON.stringify({
+    seo:{title:$('mSeoTitle').value, description:$('mSeoDesc').value},
+    marketing:{gaId:$('mGaId').value.trim(), fbPixelId:$('mFbPixel').value.trim(),
+      googleVerification:$('mGoogleVer').value.trim(), siteUrl:$('mSiteUrl').value.trim(),
+      facebookUrl:$('mFbUrl').value.trim(), googleMapsUrl:$('mMapsUrl').value.trim()}
+  })});
+  flash('הגדרות הקידום נשמרו ✓');
+}
+
+/* FAQ */
+function renderFaq(){
+  $('faqAdminList').innerHTML = data.content.faq.map(f => `<div class="item-row">
+    <label>שאלה</label><input class="fq-q" value="${esc(f.q)}">
+    <label>תשובה</label><textarea class="fq-a" rows="2">${esc(f.a)}</textarea>
+    <button class="small danger" onclick="this.closest('.item-row').remove()">🗑 הסרה</button></div>`).join('');
+}
+function addFaq(){ data.content.faq.push({id:'f'+Date.now(),q:'',a:''}); renderFaq(); }
+async function saveFaq(){
+  const faq = [...document.querySelectorAll('#faqAdminList .item-row')].map((r,i)=>({id:'f'+i, q:r.querySelector('.fq-q').value, a:r.querySelector('.fq-a').value})).filter(f=>f.q);
+  await api('/api/admin/content',{method:'POST',body:JSON.stringify({faq})});
+  data.content.faq = faq; flash('השאלות הנפוצות נשמרו ✓');
+}
+</script>
+</body>
+</html>
