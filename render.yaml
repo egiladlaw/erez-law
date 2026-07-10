@@ -8,7 +8,7 @@ services:
     startCommand: node server.js
     envVars:
       - key: NODE_VERSION
-        value: "18"
+        value: "22"
       # תיקון ידוע ל-Render: בלי זה puppeteer לא מוצא את Chromium בזמן ריצה
       - key: PUPPETEER_CACHE_DIR
         value: /opt/render/project/.cache/puppeteer
@@ -24,6 +24,6 @@ services:
         value: main
       # מייל (Gmail App Password) — להתראות ולמענה אוטומטי ללקוח
       - key: SMTP_USER
-        sync: false      # erezgiladlaw@gmail.com
+        sync: false      # egilad.law@gmail.com
       - key: SMTP_PASS
         sync: false      # App Password מ-myaccount.google.com/apppasswords (לא הסיסמה הרגילה!)
